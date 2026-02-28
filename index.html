@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshKaryana - Your Daily Grocery Delivery</title>
+    <meta name="description" content="Order daily groceries, atta, chawal, drinks and snacks direct to your home. Fast, fresh and reliable!">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet CSS for Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fa-solid fa-basket-shopping"></i>
+                <h1>Fresh<span>Karyana</span></h1>
+            </div>
+            
+            <div class="search-container desktop-only">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" placeholder="Search for atta, chawal, drinks..." id="searchInputDesktop">
+            </div>
+
+            <div class="header-actions">
+                <button class="cart-btn" onclick="toggleCart()">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Search -->
+    <div class="mobile-search">
+        <div class="search-container">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Search for groceries..." id="searchInputMobile">
+        </div>
+    </div>
+
+    <main class="main-content">
+        <!-- Hero Section -->
+        <section class="hero container">
+            <div class="hero-text">
+                <h2>Fresh Groceries <br>Delivered to Your Door</h2>
+                <p>Order daily essentials, fresh vegetables, and snacks with fast delivery.</p>
+                <button class="btn-primary" onclick="scrollToProducts()">Shop Now</button>
+            </div>
+            <div class="hero-image">
+                <img src="images/hero.png" alt="Fresh Groceries Banner">
+            </div>
+        </section>
+
+        <!-- Categories Section -->
+        <section class="categories container">
+            <h3 class="section-title">Shop by Category</h3>
+            <div class="category-list">
+                <div class="category-card" onclick="filterCategory('Atta')">
+                    <img src="images/atta.png" alt="Atta">
+                    <span>Atta</span>
+                </div>
+                <div class="category-card" onclick="filterCategory('Chawal')">
+                    <img src="images/chawal.png" alt="Chawal">
+                    <span>Chawal</span>
+                </div>
+                <div class="category-card" onclick="filterCategory('Drinks')">
+                    <img src="images/drinks.png" alt="Drinks">
+                    <span>Drinks</span>
+                </div>
+                <div class="category-card" onclick="filterCategory('Snacks')">
+                    <img src="images/snacks.png" alt="Snacks">
+                    <span>Snacks</span>
+                </div>
+                <div class="category-card" onclick="filterCategory('Daily')">
+                    <img src="images/daily.png" alt="Daily Items">
+                    <span>Daily Needs</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Products Section -->
+        <section class="products container" id="products-section">
+            <div class="section-header">
+                <h3 class="section-title">Popular Items</h3>
+                <button class="view-all">View All</button>
+            </div>
+            <div class="products-grid" id="productsGrid">
+                <!-- Products dynamically loaded by JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </a>
+        <a href="#" class="nav-item" onclick="toggleTrackingModal()">
+            <i class="fa-solid fa-truck-fast"></i>
+            <span>Track</span>
+        </a>
+        <a href="https://wa.me/1234567890?text=I%20want%20to%20order%20groceries" target="_blank" class="nav-item whatsapp-nav">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>Order</span>
+        </a>
+        <a href="#" class="nav-item cart-nav-icon" onclick="toggleCart()">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span class="cart-badge-bottom" id="cartBadgeBottom">0</span>
+            <span>Cart</span>
+        </a>
+    </nav>
+
+    <!-- Cart Overlay & Sidebar -->
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3>Your Cart</h3>
+            <button class="close-btn" onclick="toggleCart()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div class="cart-items" id="cartItems">
+            <!-- Cart items dynamically loaded by JS -->
+        </div>
+
+        <div class="cart-summary">
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span id="cartSubtotal">Rs. 0</span>
+            </div>
+            <div class="summary-row">
+                <span>Delivery</span>
+                <span>Rs. 50</span>
+            </div>
+            <div class="summary-row total">
+                <span>Total</span>
+                <span id="cartTotal">Rs. 0</span>
+            </div>
+            <button class="btn-primary btn-checkout" onclick="openCheckout()">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Checkout</h3>
+                <button class="close-btn" onclick="closeCheckout()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="checkoutForm">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="custName" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="custPhone" placeholder="0300 1234567" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Delivery Address</label>
+                        <textarea id="custAddress" placeholder="House/Flat No, Street, Area" required></textarea>
+                    </div>
+                    
+                    <div class="form-group map-group">
+                        <label>Pin Location on Map <span class="map-hint">(for exact delivery)</span></label>
+                        <div id="map" class="map-container"></div>
+                        <input type="hidden" id="custLat">
+                        <input type="hidden" id="custLng">
+                        <button type="button" class="btn-secondary btn-location" onclick="getCurrentLocation()"><i class="fa-solid fa-location-crosshairs"></i> Use My Current Location</button>
+                    </div>
+
+                    <button type="submit" class="btn-primary w-100">Confirm Order</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Confirmation Modal -->
+    <div class="modal" id="confirmationModal">
+        <div class="modal-content text-center">
+            <div class="success-icon">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3>Order Placed Successfully!</h3>
+            <p>Your order <strong id="orderIdText">#ORD-12345</strong> is confirmed and being processed.</p>
+            <div class="order-actions">
+                <button class="btn-primary w-100" onclick="closeConfirmationAndTrack()">Track Order</button>
+                <button class="btn-secondary w-100 mt-2" onclick="closeConfirmationModal()">Continue Shopping</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Tracking Modal -->
+    <div class="modal" id="trackingModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Track Order</h3>
+                <button class="close-btn" onclick="toggleTrackingModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group tracking-input-group">
+                    <input type="text" placeholder="Enter Order ID" id="trackOrderId">
+                    <button class="btn-primary" onclick="trackOrder()">Track</button>
+                </div>
+                
+                <div class="tracking-status" id="trackingStatus">
+                    <div class="track-step active">
+                        <div class="track-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+                        <div class="track-info">
+                            <h4>Order Placed</h4>
+                            <p>We have received your order</p>
+                        </div>
+                    </div>
+                    <div class="track-line active"></div>
+                    <div class="track-step active">
+                        <div class="track-icon"><i class="fa-solid fa-box-open"></i></div>
+                        <div class="track-info">
+                            <h4>Processing</h4>
+                            <p>Your items are being packed</p>
+                        </div>
+                    </div>
+                    <div class="track-line"></div>
+                    <div class="track-step">
+                        <div class="track-icon"><i class="fa-solid fa-motorcycle"></i></div>
+                        <div class="track-info">
+                            <h4>On the Way</h4>
+                            <p>Rider is heading to your address</p>
+                        </div>
+                    </div>
+                    <div class="track-line"></div>
+                    <div class="track-step">
+                        <div class="track-icon"><i class="fa-solid fa-house-circle-check"></i></div>
+                        <div class="track-info">
+                            <h4>Delivered</h4>
+                            <p>Order safely delivered</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/1234567890?text=I%20want%20to%20order%20groceries" target="_blank" class="whatsapp-float">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <!-- Leaflet JS for Map -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
